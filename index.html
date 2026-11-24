@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
@@ -22,7 +22,7 @@
     .searchbox{display:flex;gap:10px;padding:9px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 35px #183c2910;max-width:780px}
     input{min-width:0;flex:1;border:0;outline:0;padding:12px 13px;font:inherit}
     button{border:0;border-radius:11px;background:var(--green);color:white;padding:13px 22px;font:700 15px inherit;cursor:pointer}
-    button:hover{background:#10583d}.hint{color:#78847e;font-size:13px;margin:11px 4px}.search-results{margin-top:22px}.search-results h2{font-size:20px}.result-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.api-status{margin:14px 0;color:var(--muted)}.product-results{display:grid;gap:12px;margin:16px 0}.product-card{display:grid;grid-template-columns:1fr auto;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.product-card h3{font-size:16px;line-height:1.4;margin:0 0 8px}.product-meta{font-size:13px;color:var(--muted);margin:4px 0}.product-price{font-size:21px;font-weight:800;white-space:nowrap;text-align:right}.product-link{display:inline-block;margin-top:8px;color:var(--green);font-weight:700;font-size:14px}@media(max-width:520px){.product-card{grid-template-columns:1fr}.product-price{text-align:left}}.result-link{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--green);font-weight:700;text-decoration:none}.result-link:hover{border-color:var(--green);text-decoration:underline}
+    button:hover{background:#10583d}.hint{color:#78847e;font-size:13px;margin:11px 4px}.search-results{margin-top:22px}.search-results h2{font-size:20px}.result-links{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.api-status{margin:14px 0;color:var(--muted)}.condition-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.condition-filter{background:#fff;color:var(--green);border:1px solid var(--line);padding:9px 16px}.condition-filter:hover{background:#f2f7f4}.condition-filter.active{background:var(--green);color:#fff;border-color:var(--green)}.product-results{display:grid;gap:12px;margin:16px 0}.product-card[hidden]{display:none!important}.product-card{display:grid;grid-template-columns:1fr auto;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.product-card h3{font-size:16px;line-height:1.4;margin:0 0 8px}.product-meta{font-size:13px;color:var(--muted);margin:4px 0}.product-price{font-size:21px;font-weight:800;white-space:nowrap;text-align:right}.product-link{display:inline-block;margin-top:8px;color:var(--green);font-weight:700;font-size:14px}@media(max-width:520px){.product-card{grid-template-columns:1fr}.product-price{text-align:left}}.result-link{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--green);font-weight:700;text-decoration:none}.result-link:hover{border-color:var(--green);text-decoration:underline}
     .paste-box{display:none;margin:18px 0 8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}.paste-box input[type="url"]{display:block;width:100%;margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px Arial,sans-serif}.paste-box textarea{display:block;width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 Arial,sans-serif;resize:vertical}.paste-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.paste-actions small{color:var(--muted)}.listing-grid{display:grid;gap:10px;margin-top:16px}.listing{display:grid;grid-template-columns:1fr auto;gap:8px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px}.listing h3{font-size:16px;margin:0 0 5px}.listing p{font-size:13px;color:var(--muted);margin:0}.listing-price{font-size:20px;font-weight:800;white-space:nowrap}.listing a{color:var(--green);font-weight:700;font-size:13px}.sources{padding:20px 0 52px}.section-title{font-size:22px;margin:0 0 16px}
     .chips{display:flex;flex-wrap:wrap;gap:10px}.chip{background:white;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-weight:700}
     .notice{margin:0 0 60px;background:white;border:1px solid var(--line);border-radius:18px;padding:23px;display:flex;gap:16px;align-items:flex-start}
@@ -44,7 +44,7 @@
         <input id="query" type="search" data-i18n-placeholder="placeholder" placeholder="Например: робот-пылесос Xiaomi" aria-label="Название товара" required>
         <button type="submit" data-i18n="searchButton">Найти товар&nbsp; →</button>
       </form>
-      <div class="search-results" id="searchResults" aria-live="polite"><h2 data-i18n="resultsTitle">Поиск по магазинам</h2><p data-i18n="resultsNote">Поиск получает реальные предложения из Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot и OLX.</p><div class="result-links" id="resultLinks"></div><p class="api-status" id="apiStatus" aria-live="polite"></p><div class="product-results" id="productResults"></div><div class="paste-box" id="pasteBox"><strong data-i18n="pasteTitle">Добавить объявления OLX в список</strong><p data-i18n="pasteHelp">Скопируйте текст найденных объявлений на OLX и вставьте сюда. Мы выделим цены и отсортируем объявления.</p><input id="olxUrl" type="url" data-i18n-placeholder="directUrlPlaceholder" placeholder="Вставьте прямую ссылку на объявление OLX (необязательно)" aria-label="Прямая ссылка на объявление OLX"><textarea id="olxPaste" data-i18n-placeholder="pastePlaceholder" placeholder="Вставьте сюда скопированный текст со страницы OLX..."></textarea><div class="paste-actions"><button type="button" id="parseOlx" data-i18n="parseButton">Показать объявления</button><small id="parseStatus" aria-live="polite"></small></div><div class="listing-grid" id="listingGrid"></div></div></div>
+      <div class="search-results" id="searchResults" aria-live="polite"><h2 data-i18n="resultsTitle">Поиск по магазинам</h2><p data-i18n="resultsNote">Поиск получает реальные предложения из Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot и OLX.</p><div class="result-links" id="resultLinks"></div><p class="api-status" id="apiStatus" aria-live="polite"></p><div class="condition-filters" id="conditionFilters"><button type="button" class="condition-filter active" data-condition-filter="all" data-i18n="filterAll">Все</button><button type="button" class="condition-filter" data-condition-filter="new" data-i18n="filterNew">Новые</button><button type="button" class="condition-filter" data-condition-filter="used" data-i18n="filterUsed">Б/У</button></div><div class="product-results" id="productResults"></div><div class="paste-box" id="pasteBox"><strong data-i18n="pasteTitle">Добавить объявления OLX в список</strong><p data-i18n="pasteHelp">Скопируйте текст найденных объявлений на OLX и вставьте сюда. Мы выделим цены и отсортируем объявления.</p><input id="olxUrl" type="url" data-i18n-placeholder="directUrlPlaceholder" placeholder="Вставьте прямую ссылку на объявление OLX (необязательно)" aria-label="Прямая ссылка на объявление OLX"><textarea id="olxPaste" data-i18n-placeholder="pastePlaceholder" placeholder="Вставьте сюда скопированный текст со страницы OLX..."></textarea><div class="paste-actions"><button type="button" id="parseOlx" data-i18n="parseButton">Показать объявления</button><small id="parseStatus" aria-live="polite"></small></div><div class="listing-grid" id="listingGrid"></div></div></div>
       <div class="hint" id="searchHint" data-i18n="hint">Введите товар и нажмите «Найти товар», чтобы открыть поиск по магазинам.</div>
     </div></section>
     <section class="sources"><div class="wrap">
@@ -73,7 +73,7 @@
         hint:"Введите товар и нажмите «Найти товар», чтобы открыть поиск по магазинам.",
         resultsTitle:"Результаты поиска по магазинам",
         resultsNote:"Поиск получает реальные предложения из Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot и OLX.",
-        apiLoading:"Ищем предложения в Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot и OLX…", apiEmpty:"По этому запросу подходящих предложений не найдено.", apiError:"Не удалось выполнить поиск. Попробуйте ещё раз позже.", resultCount:"Найдено предложений: {count}", openOffer:"Открыть предложение", sellerUnknown:"Продавец не указан",
+        apiLoading:"Ищем предложения в Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot и OLX…", apiEmpty:"По этому запросу подходящих предложений не найдено.", apiError:"Не удалось выполнить поиск. Попробуйте ещё раз позже.", resultCount:"Найдено предложений: {count}", openOffer:"Открыть предложение", sellerUnknown:"Продавец не указан", filterAll:"Все", filterNew:"Новые", filterUsed:"Б/У",
         pasteTitle:"Добавить объявления OLX в список", pasteHelp:"Скопируйте текст найденных объявлений на OLX и вставьте сюда. Мы выделим цены и отсортируем объявления.", pastePlaceholder:"Вставьте сюда скопированный текст со страницы OLX...", parseButton:"Показать объявления", parseEmpty:"Не удалось распознать объявления. Скопируйте больше текста со страницы OLX вместе с ценами в грн.", parseCount:"Найдено объявлений: {count}", directUrlPlaceholder:"Вставьте прямую ссылку на объявление OLX (необязательно)", noDirectUrl:"Прямая ссылка не добавлена",
         listingLink:"Открыть объявление OLX", listingSearchLink:"Найти товар на OLX",
         sourcesTitle:"Источники поиска · подключено 7 источников",
@@ -98,7 +98,7 @@
         hint:"Введіть товар і натисніть «Знайти товар», щоб відкрити пошук у магазинах.",
         resultsTitle:"Результати пошуку в магазинах",
         resultsNote:"Пошук отримує реальні пропозиції з Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot та OLX.",
-        apiLoading:"Шукаємо пропозиції на Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot та OLX…", apiEmpty:"За цим запитом відповідних пропозицій не знайдено.", apiError:"Не вдалося виконати пошук. Спробуйте ще раз пізніше.", resultCount:"Знайдено пропозицій: {count}", openOffer:"Відкрити пропозицію", sellerUnknown:"Продавця не вказано",
+        apiLoading:"Шукаємо пропозиції на Prom.ua, Кібернетики, MOYO, Rozetka, COMFY, Foxtrot та OLX…", apiEmpty:"За цим запитом відповідних пропозицій не знайдено.", apiError:"Не вдалося виконати пошук. Спробуйте ще раз пізніше.", resultCount:"Знайдено пропозицій: {count}", openOffer:"Відкрити пропозицію", sellerUnknown:"Продавця не вказано", filterAll:"Усі", filterNew:"Нові", filterUsed:"Вживані",
         pasteTitle:"Додати оголошення OLX до списку", pasteHelp:"Скопіюйте текст знайдених оголошень на OLX і вставте сюди. Ми визначимо ціни та відсортуємо оголошення.", pastePlaceholder:"Вставте сюди скопійований текст зі сторінки OLX...", parseButton:"Показати оголошення", parseEmpty:"Не вдалося розпізнати оголошення. Скопіюйте більше тексту зі сторінки OLX разом із цінами в грн.", parseCount:"Знайдено оголошень: {count}", directUrlPlaceholder:"Вставте пряме посилання на оголошення OLX (необов’язково)", noDirectUrl:"Пряме посилання не додано",
         listingLink:"Відкрити оголошення OLX", listingSearchLink:"Знайти товар на OLX",
         sourcesTitle:"Джерела пошуку · підключено 7 джерел",
@@ -123,7 +123,7 @@
         hint:"Enter a product and select “Find a product” to open searches across stores.",
         resultsTitle:"Store search results",
         resultsNote:"Search retrieves real offers from Prom.ua, Kibernetiki, MOYO, Rozetka, COMFY, Foxtrot and OLX.",
-        apiLoading:"Searching Prom.ua, Kibernetiki, MOYO, Rozetka, COMFY, Foxtrot and OLX offers…", apiEmpty:"No matching offers were found for this query.", apiError:"Search failed. Please try again later.", resultCount:"Offers found: {count}", openOffer:"Open offer", sellerUnknown:"Seller not specified",
+        apiLoading:"Searching Prom.ua, Kibernetiki, MOYO, Rozetka, COMFY, Foxtrot and OLX offers…", apiEmpty:"No matching offers were found for this query.", apiError:"Search failed. Please try again later.", resultCount:"Offers found: {count}", openOffer:"Open offer", sellerUnknown:"Seller not specified", filterAll:"All", filterNew:"New", filterUsed:"Used",
         pasteTitle:"Add OLX listings to the list", pasteHelp:"Copy the text of the listings from OLX and paste it here. We will detect prices and sort the listings.", pastePlaceholder:"Paste copied text from the OLX page here...", parseButton:"Show listings", parseEmpty:"Could not recognize listings. Copy more text from the OLX page, including prices in UAH.", parseCount:"Listings found: {count}", directUrlPlaceholder:"Paste the direct OLX listing URL (optional)", noDirectUrl:"No direct listing URL added",
         listingLink:"Open OLX listing", listingSearchLink:"Search this item on OLX",
         sourcesTitle:"Search sources · 7 sources connected",
@@ -155,6 +155,36 @@
       document.getElementById("searchHint").dataset.i18n = "hint";
     }
     document.getElementById("languageSelect").addEventListener("change", e => setLanguage(e.target.value));
+
+let currentConditionFilter = "all";
+const conditionFilters = document.getElementById("conditionFilters");
+
+function applyConditionFilter() {
+  const cards = document.querySelectorAll("#productResults .product-card");
+  let visible = 0;
+
+  cards.forEach(card => {
+    const show = currentConditionFilter === "all" || (currentConditionFilter === "used" ? card.dataset.condition === "used" : card.dataset.condition === "new" || card.dataset.condition === "unknown");
+    card.hidden = !show;
+    if (show) visible++;
+  });
+
+  conditionFilters.querySelectorAll("[data-condition-filter]").forEach(button => {
+    const active = button.dataset.conditionFilter === currentConditionFilter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  const t = translations[currentLanguage] || translations.ru;
+  document.getElementById("apiStatus").textContent = t.resultCount.replace("{count}", visible);
+}
+
+conditionFilters.addEventListener("click", e => {
+  const button = e.target.closest("[data-condition-filter]");
+  if (!button) return;
+  currentConditionFilter = button.dataset.conditionFilter;
+  applyConditionFilter();
+});
     const stores = [
       { name:"Rozetka", domain:"rozetka.com.ua" },
       { name:"Prom.ua", domain:"prom.ua" },
@@ -195,6 +225,7 @@
         products.forEach(product => {
           const card = document.createElement("article");
           card.className = "product-card";
+  card.dataset.condition = product.condition === "used" || /б\s*\/\s*[ув]|вживан/i.test(String(product.title || "")) ? "used" : (product.condition || "unknown");
           const info = document.createElement("div");
           const title = document.createElement("h3");
           title.textContent = product.title || q;
@@ -225,7 +256,7 @@
           card.append(info, price);
           productResults.appendChild(card);
         });
-        status.textContent = t.resultCount.replace("{count}", products.length);
+        applyConditionFilter();
         if (data.note) {
           const note = document.createElement("p");
           note.className = "product-meta";
