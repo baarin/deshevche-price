@@ -690,6 +690,51 @@ return send(res, 200, {
       results
     });
   }
+  if (url.pathname === "/olx-browser-diagnostic") {
+    const targetUrl = "https://www.olx.ua/uk/list/q-Logitech-G435/?currency=UAH";
+    try {
+      const response = await fetch(targetUrl, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(30000),
+        headers: {
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+          "accept-language": "uk-UA,uk;q=0.9,ru;q=0.8,en-US;q=0.7,en;q=0.6",
+          "cache-control": "no-cache",
+          "pragma": "no-cache",
+          "sec-ch-ua": '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": '"Windows"',
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1"
+        }
+      });
+      const body = await response.text();
+      return send(res, 200, {
+        ok: true,
+        checkedAt: new Date().toISOString(),
+        targetUrl,
+        status: response.status,
+        finalUrl: response.url,
+        contentType: response.headers.get("content-type"),
+        server: response.headers.get("server"),
+        via: response.headers.get("via"),
+        bodyLength: body.length,
+        cardsFound: (body.match(/data-cy="l-card"/g) || []).length,
+        bodyPreview: body.replace(/\s+/g, " ").slice(0, 500)
+      });
+    } catch (error) {
+      return send(res, 200, {
+        ok: false,
+        checkedAt: new Date().toISOString(),
+        targetUrl,
+        error: error.message
+      });
+    }
+  }
   if (url.pathname !== "/search") {
     return send(res, 404, {
       ok: false,
