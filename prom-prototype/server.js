@@ -12,6 +12,9 @@ const { searchRozetka } = require("./sources/rozetka-reefapi");
 const { searchComfy } = require("./sources/comfy");
 const { searchFoxtrot } = require("./sources/foxtrot");
 const { searchOlx } = require("./sources/olx");
+const { searchTouch } = require("./sources/touch");
+const { searchCitrus } = require("./sources/citrus");
+const { searchAllo } = require("./sources/allo");
 
 const PORT = Number(process.env.PORT || 10000);
 const HOST = "0.0.0.0";
@@ -759,6 +762,16 @@ return send(res, 200, {
   }
 
   try {
+    const sourceTimings = {};
+    const timedSearch = async (name, search) => {
+      const startedAt = Date.now();
+      try {
+        return await search(query);
+      } finally {
+        sourceTimings[name] = Date.now() - startedAt;
+      }
+    };
+
     const [
       promResult,
       kibernetikiResult,
@@ -766,15 +779,21 @@ return send(res, 200, {
       rozetkaResult,
       comfyResult,
       foxtrotResult,
-      olxResult
+      olxResult,
+      touchResult,
+      citrusResult,
+      alloResult
     ] = await Promise.allSettled([
-      searchProm(query),
-      searchKibernetiki(query),
-      searchMoyo(query),
-      searchRozetka(query),
-      searchComfy(query),
-      searchFoxtrot(query),
-      searchOlx(query)
+      timedSearch("Prom.ua", searchProm),
+      timedSearch("Kibernetiki", searchKibernetiki),
+      timedSearch("MOYO", searchMoyo),
+      timedSearch("Rozetka", searchRozetka),
+      timedSearch("COMFY", searchComfy),
+      timedSearch("Foxtrot", searchFoxtrot),
+      timedSearch("OLX", searchOlx),
+      timedSearch("TOUCH", searchTouch),
+      timedSearch("Citrus", searchCitrus),
+      timedSearch("ALLO", searchAllo)
     ]);
 
     const promProducts =
@@ -799,6 +818,9 @@ return send(res, 200, {
 
     const comfyProducts =       comfyResult.status === "fulfilled"         ? comfyResult.value         : [];      const foxtrotProducts =       foxtrotResult.status === "fulfilled"         ? foxtrotResult.value         : [];
     const olxProducts = olxResult.status === "fulfilled" ? olxResult.value : [];
+    const touchProducts = touchResult.status === "fulfilled" ? touchResult.value : [];
+    const citrusProducts = citrusResult.status === "fulfilled" ? citrusResult.value : [];
+    const alloProducts = alloResult.status === "fulfilled" ? alloResult.value : [];
 
     const products = [
       ...promProducts,
@@ -807,7 +829,10 @@ return send(res, 200, {
       ...rozetkaProducts,
       ...comfyProducts,
       ...foxtrotProducts,
-      ...olxProducts
+      ...olxProducts,
+      ...touchProducts,
+      ...citrusProducts,
+      ...alloProducts
     ];
 
     const inStockProducts = products.filter((product) => {
@@ -850,7 +875,12 @@ return send(res, 200, {
      if (comfyResult.status === "fulfilled") {       successfulSources.push("COMFY");     }      if (foxtrotResult.status === "fulfilled") {       successfulSources.push("Foxtrot");     }
 
     
-    if (olxResult.status === "fulfilled") successfulSources.push("OLX");const result = {
+    if (olxResult.status === "fulfilled") successfulSources.push("OLX");
+    if (touchResult.status === "fulfilled") successfulSources.push("TOUCH");
+    if (citrusResult.status === "fulfilled") successfulSources.push("\u0426\u0438\u0442\u0440\u0443\u0441");
+    if (alloResult.status === "fulfilled") successfulSources.push("\u0410\u041B\u041B\u041E");
+
+    const result = {
       ...(promResult.status === "fulfilled"
         ? promResult.value
         : {}),
@@ -901,6 +931,9 @@ return send(res, 200, {
     }
 
     if (olxResult.status === "rejected") sourceErrors.push({ source: "OLX", error: olxResult.reason?.message || String(olxResult.reason) });
+    if (touchResult.status === "rejected") sourceErrors.push({ source: "TOUCH", error: touchResult.reason?.message || String(touchResult.reason) });
+    if (citrusResult.status === "rejected") sourceErrors.push({ source: "\u0426\u0438\u0442\u0440\u0443\u0441", error: citrusResult.reason?.message || String(citrusResult.reason) });
+    if (alloResult.status === "rejected") sourceErrors.push({ source: "\u0410\u041B\u041B\u041E", error: alloResult.reason?.message || String(alloResult.reason) });
 
     const note =
       "Результаты объединены из доступных источников. " +
@@ -914,6 +947,7 @@ return send(res, 200, {
         ...result,
         resultCount: result.products.length,
         sourceErrors,
+        sourceTimings,
         note
       });
     }
@@ -934,6 +968,7 @@ return send(res, 200, {
           currency,
           url,
           seller,
+          source,
           availability,
           condition
         }) => ({
@@ -942,6 +977,7 @@ return send(res, 200, {
           currency,
           url,
           seller,
+          source,
           availability,
           condition
         })
