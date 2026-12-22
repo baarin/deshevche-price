@@ -678,7 +678,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/allo-old-diagnostic") {
     try {
-      const products = await searchAlloOld("Logitech G435");
+      const products = await searchAlloOld("Aula F75");
       return send(res, 200, {
         ok: true,
         source: "ALLO OLD 2026-12-16",
