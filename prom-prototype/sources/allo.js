@@ -261,124 +261,43 @@ function parseAlloProduct(html, productUrl, query) {
   return results;
 }
 
-
-function extractBalancedDivBlocks(html, targetClass) {
-  const blocks = [];
-  const stack = [];
-  const tags = /<\/?div\b[^>]*>/gi;
-  let match;
-
-  while ((match = tags.exec(html))) {
-    const tag = match[0];
-
-    if (/^<\/div/i.test(tag)) {
-      const item = stack.pop();
-      if (item && item.target) {
-        blocks.push(html.slice(item.start, tags.lastIndex));
-      }
-      continue;
-    }
-
-    const classMatch = tag.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-    const classes = classMatch ? (classMatch[1] || classMatch[2] || "").split(/\s+/) : [];
-
-    stack.push({
-      start: match.index,
-      target: classes.includes(targetClass)
-    });
-  }
-
-  return blocks;
-}
-
-function extractSearchPageProducts(html, query) {
-  const cards = extractBalancedDivBlocks(html, "product-card__content");
-  const results = [];
-  const seen = new Set();
-
-  for (const card of cards) {
-    const anchors = card.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi);
-    let title = "";
-    let rawUrl = "";
-
-    for (const anchor of anchors) {
-      const tag = anchor[0].match(/^<a\b[^>]*>/i)?.[0] || "";
-      const classMatch = tag.match(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-      const classes = classMatch ? (classMatch[1] || classMatch[2] || "").split(/\s+/) : [];
-
-      if (!classes.includes("product-card__title")) continue;
-
-      const hrefMatch = tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-      const titleMatch = tag.match(/\btitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-
-      rawUrl = hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "") : "";
-      title = decodeHtml(titleMatch ? (titleMatch[1] || titleMatch[2]) : anchor[0].replace(/^<a\b[^>]*>/i, "").replace(/<\/a>$/i, "").replace(/<[^>]*>/g, " "));
-      break;
-    }
-
-    if (!title || !rawUrl) continue;
-
-    const url = normalizeProductUrl(rawUrl);
-    if (!url) continue;
-
-    if (/v-pb__text[^>]*out-stock|v-btn--out-stock/i.test(card)) continue;
-    if (!/v-btn--cart/i.test(card)) continue;
-
-    const priceBlocks = extractBalancedDivBlocks(card, "v-pb__cur");
-    if (!priceBlocks.length) continue;
-
-    const priceBlock = priceBlocks[0];
-    const sumMatch = priceBlock.match(/<span\b[^>]*class\s*=\s*(?:"[^"]*\bsum\b[^"]*"|'[^']*\bsum\b[^']*')[^>]*>([\s\S]*?)<\/span>/i);
-    const currencyMatch = priceBlock.match(/<span\b[^>]*class\s*=\s*(?:"[^"]*\bcurrency\b[^"]*"|'[^']*\bcurrency\b[^']*')[^>]*>([\s\S]*?)<\/span>/i);
-
-    if (!sumMatch || !currencyMatch) continue;
-
-    const currencyText = decodeHtml(currencyMatch[1]);
-    if (!currencyText.includes("\u20b4")) continue;
-
-    const price = parsePrice(decodeHtml(sumMatch[1]).replace(/\s/g, ""));
-    if (!price) continue;
-
-    const match = classifyProduct({ title, description: "", url }, query);
-    if (!match || match.status !== "match") continue;
-
-    let condition = classifyProductCondition({
-      title,
-      description: "",
-      listingTitle: title
-    });
-
-    if (/(?:\u0431\s*[\/\\]\s*\u0432|\u0431\.?\s*\u0443\.?)/i.test(title)) {
-      condition = "used";
-    }
-
-    const key = url + "|" + price;
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    results.push({
-      title,
-      description: "",
-      price,
-      currency: "UAH",
-      url,
-      availability: "https://schema.org/InStock",
-      itemCondition: "",
-      listingTitle: title,
-      condition,
-      source: "ALLO"
-    });
-  }
-
-  return results;
-}
-
 async function searchAllo(query) {
   const searchUrl = new URL(SEARCH_URL);
   searchUrl.searchParams.set("q", query);
 
   const searchHtml = await fetchHtml(searchUrl.toString());
-  return extractSearchPageProducts(searchHtml, query);
+  const productUrls = extractProductLinks(searchHtml);
+  const results = [];
+  const seen = new Set();
+
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < productUrls.length) {
+      const productUrl = productUrls[nextIndex++];
+      try {
+        const html = await fetchHtml(productUrl);
+        const parsed = parseAlloProduct(html, productUrl, query);
+
+        for (const product of parsed) {
+          const key = `${product.url}|${product.seller}|${product.price}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          results.push(product);
+        }
+      } catch (error) {
+        // ?????? ????????? ???????? ?? ????????? ????? ?? ?????????.
+      }
+    }
+  };
+
+  await Promise.all(
+    Array.from(
+      { length: Math.min(5, productUrls.length) },
+      () => worker()
+    )
+  );
+
+  return results;
 }
 
 module.exports = {
