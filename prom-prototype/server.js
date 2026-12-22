@@ -654,7 +654,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (url.pathname === "/allo-diagnostic") {
-    const target = "https://allo.ua/ru/naushniki/igrovye-naushniki-logitech-g435-lightspeed-wireless-gaming-headset-black-981-001050-64399-1.html";
+    const target = "https://allo.ua/sitemap.xml";
     const requestHeaders = {
       "user-agent": "Mozilla/5.0 (compatible; DeshevchePricePrototype/1.0)",
       "accept": "text/html,application/xhtml+xml",
