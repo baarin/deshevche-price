@@ -1,4 +1,4 @@
-
+﻿
 const http = require("node:http");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
@@ -654,7 +654,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (url.pathname === "/allo-diagnostic") {
-    const target = "https://allo.ua/ru/catalogsearch/result/?q=Logitech+G435";
+    const target = "https://allo.ua/ru/naushniki/igrovye-naushniki-logitech-g435-lightspeed-wireless-gaming-headset-black-981-001050-64399-1.html";
     const requestHeaders = {
       "user-agent": "Mozilla/5.0 (compatible; DeshevchePricePrototype/1.0)",
       "accept": "text/html,application/xhtml+xml",
@@ -996,7 +996,7 @@ return send(res, 200, {
     }
 
     if (kibernetikiResult.status === "fulfilled") {
-      successfulSources.push("Кібернетики");
+      successfulSources.push("РљС–Р±РµСЂРЅРµС‚РёРєРё");
     }
 
     if (moyoResult.status === "fulfilled") {
@@ -1020,7 +1020,7 @@ return send(res, 200, {
         : {}),
       source:
         successfulSources.join(" + ") ||
-        "Нет доступных источников",
+        "РќРµС‚ РґРѕСЃС‚СѓРїРЅС‹С… РёСЃС‚РѕС‡РЅРёРєРѕРІ",
       products: allProducts
     };
 
@@ -1035,7 +1035,7 @@ return send(res, 200, {
 
     if (kibernetikiResult.status === "rejected") {
       sourceErrors.push({
-        source: "Кібернетики",
+        source: "РљС–Р±РµСЂРЅРµС‚РёРєРё",
         error:
           kibernetikiResult.reason?.message ||
           String(kibernetikiResult.reason)
@@ -1070,8 +1070,8 @@ return send(res, 200, {
     if (alloResult.status === "rejected") sourceErrors.push({ source: "\u0410\u041B\u041B\u041E", error: alloResult.reason?.message || String(alloResult.reason) });
 
     const note =
-      "Результаты объединены из доступных источников. " +
-      "Сортировка по цене товара; доставка не учитывается.";
+      "Р РµР·СѓР»СЊС‚Р°С‚С‹ РѕР±СЉРµРґРёРЅРµРЅС‹ РёР· РґРѕСЃС‚СѓРїРЅС‹С… РёСЃС‚РѕС‡РЅРёРєРѕРІ. " +
+      "РЎРѕСЂС‚РёСЂРѕРІРєР° РїРѕ С†РµРЅРµ С‚РѕРІР°СЂР°; РґРѕСЃС‚Р°РІРєР° РЅРµ СѓС‡РёС‚С‹РІР°РµС‚СЃСЏ.";
 
     const debug = url.searchParams.get("debug") === "1";
 
