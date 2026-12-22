@@ -18,6 +18,7 @@ const { searchOlx } = require("./sources/olx");
 const { searchTouch } = require("./sources/touch");
 const { searchCitrus } = require("./sources/citrus");
 const { searchAllo } = require("./sources/allo");
+const { searchAllo: searchAlloOld } = require("./sources/allo-old-diagnostic");
 
 const PORT = Number(process.env.PORT || 10000);
 const HOST = "0.0.0.0";
@@ -670,6 +671,31 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, {
         ok: false,
         source: "АЛЛО",
+        checkedAt: new Date().toISOString(),
+        error: error.message
+      });
+    }
+  }
+  if (url.pathname === "/allo-old-diagnostic") {
+    try {
+      const products = await searchAlloOld("Logitech G435");
+      return send(res, 200, {
+        ok: true,
+        source: "ALLO OLD 2026-12-16",
+        checkedAt: new Date().toISOString(),
+        count: products.length,
+        products: products.slice(0, 20).map(product => ({
+          title: product.title,
+          price: product.price,
+          url: product.url,
+          seller: product.seller,
+          availability: product.availability
+        }))
+      });
+    } catch (error) {
+      return send(res, 200, {
+        ok: false,
+        source: "ALLO OLD 2026-12-16",
         checkedAt: new Date().toISOString(),
         error: error.message
       });
