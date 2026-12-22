@@ -590,14 +590,18 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === "/allo-curl-diagnostic") {
+    const fs = require("node:fs/promises");
     const target = "https://allo.ua/ua/catalogsearch/result/?q=Logitech%20G435";
+    const base = "/tmp/allo-curl-" + process.pid + "-" + Date.now();
+    const headersFile = base + ".headers";
+    const bodyFile = base + ".body";
     try {
       const version = await execFileAsync("curl", ["--version"], {
         timeout: 10000,
         maxBuffer: 1024 * 1024
       });
       const result = await execFileAsync("curl", [
-        "-L", "-sS", "-o", "/dev/null",
+        "-L", "-sS", "-D", headersFile, "-o", bodyFile,
         "-w", "%{http_code}\n%{size_download}\n%{url_effective}\n",
         "--max-time", "25",
         target
@@ -606,6 +610,15 @@ const server = http.createServer(async (req, res) => {
         maxBuffer: 1024 * 1024
       });
       const lines = result.stdout.trim().split(/\r?\n/);
+      const rawHeaders = await fs.readFile(headersFile, "utf8");
+      const body = await fs.readFile(bodyFile, "utf8");
+      const blocks = rawHeaders.split(/\r?\n\r?\n/).filter(block => /^HTTP\//i.test(block));
+      const headerBlock = blocks.length ? blocks[blocks.length - 1] : "";
+      const headers = {};
+      for (const line of headerBlock.split(/\r?\n/).slice(1)) {
+        const index = line.indexOf(":");
+        if (index > 0) headers[line.slice(0, index).trim().toLowerCase()] = line.slice(index + 1).trim();
+      }
       return send(res, 200, {
         ok: true,
         curlAvailable: true,
@@ -613,6 +626,15 @@ const server = http.createServer(async (req, res) => {
         httpStatus: lines[0] || null,
         downloadedBytes: lines[1] || null,
         finalUrl: lines[2] || null,
+        responseHeaders: {
+          server: headers.server || null,
+          cfRay: headers["cf-ray"] || null,
+          cfMitigated: headers["cf-mitigated"] || null,
+          contentType: headers["content-type"] || null,
+          location: headers.location || null,
+          date: headers.date || null
+        },
+        bodyPreview: body.slice(0, 1500),
         checkedAt: new Date().toISOString()
       });
     } catch (error) {
@@ -623,6 +645,11 @@ const server = http.createServer(async (req, res) => {
         stderr: error.stderr || null,
         checkedAt: new Date().toISOString()
       });
+    } finally {
+      await Promise.all([
+        fs.unlink(headersFile).catch(() => {}),
+        fs.unlink(bodyFile).catch(() => {})
+      ]);
     }
   }
   if (url.pathname === "/allo-diagnostic") {
