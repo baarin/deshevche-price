@@ -654,23 +654,42 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (url.pathname === "/allo-diagnostic") {
+    const target = "https://allo.ua/ru/catalogsearch/result/?q=Logitech+G435";
+    const requestHeaders = {
+      "user-agent": "Mozilla/5.0 (compatible; DeshevchePricePrototype/1.0)",
+      "accept": "text/html,application/xhtml+xml",
+      "accept-language": "uk-UA,uk;q=0.9,ru;q=0.8"
+    };
     try {
-      const products = await searchAllo("Logitech G435");
+      const response = await fetch(target, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(15000),
+        headers: requestHeaders
+      });
+      const body = await response.text();
       return send(res, 200, {
-        ok: true,
-        source: "АЛЛО",
+        ok: response.ok,
+        source: "ALLO Cloudflare diagnostic",
         checkedAt: new Date().toISOString(),
-        count: products.length,
-        products: products.slice(0, 20).map(product => ({
-          title: product.title,
-          price: product.price,
-          url: product.url
-        }))
+        request: {
+          url: target,
+          userAgent: requestHeaders["user-agent"],
+          accept: requestHeaders.accept,
+          acceptLanguage: requestHeaders["accept-language"]
+        },
+        response: {
+          status: response.status,
+          url: response.url,
+          headers: Object.fromEntries(
+            [...response.headers].filter(([name]) => name !== "set-cookie")
+          ),
+          bodyPreview: body.slice(0, 500)
+        }
       });
     } catch (error) {
       return send(res, 200, {
         ok: false,
-        source: "АЛЛО",
+        source: "ALLO Cloudflare diagnostic",
         checkedAt: new Date().toISOString(),
         error: error.message
       });
