@@ -586,6 +586,29 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (url.pathname === "/allo-diagnostic") {
+    try {
+      const products = await searchAllo("Logitech G435");
+      return send(res, 200, {
+        ok: true,
+        source: "АЛЛО",
+        checkedAt: new Date().toISOString(),
+        count: products.length,
+        products: products.slice(0, 20).map(product => ({
+          title: product.title,
+          price: product.price,
+          url: product.url
+        }))
+      });
+    } catch (error) {
+      return send(res, 200, {
+        ok: false,
+        source: "АЛЛО",
+        checkedAt: new Date().toISOString(),
+        error: error.message
+      });
+    }
+  }
   if (url.pathname === "/olx-diagnostic") {
     const targets = [
       { name: "OLX homepage", url: "https://www.olx.ua/" },
