@@ -1,5 +1,8 @@
 
 const http = require("node:http");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const execFileAsync = promisify(execFile);
 const {
   classifyProduct,
   classifyProductCondition
@@ -586,6 +589,42 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  if (url.pathname === "/allo-curl-diagnostic") {
+    const target = "https://allo.ua/ua/catalogsearch/result/?q=Logitech%20G435";
+    try {
+      const version = await execFileAsync("curl", ["--version"], {
+        timeout: 10000,
+        maxBuffer: 1024 * 1024
+      });
+      const result = await execFileAsync("curl", [
+        "-L", "-sS", "-o", "/dev/null",
+        "-w", "%{http_code}\n%{size_download}\n%{url_effective}\n",
+        "--max-time", "25",
+        target
+      ], {
+        timeout: 30000,
+        maxBuffer: 1024 * 1024
+      });
+      const lines = result.stdout.trim().split(/\r?\n/);
+      return send(res, 200, {
+        ok: true,
+        curlAvailable: true,
+        curlVersion: version.stdout.split(/\r?\n/)[0],
+        httpStatus: lines[0] || null,
+        downloadedBytes: lines[1] || null,
+        finalUrl: lines[2] || null,
+        checkedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      return send(res, 200, {
+        ok: false,
+        curlAvailable: error.code !== "ENOENT",
+        error: error.message,
+        stderr: error.stderr || null,
+        checkedAt: new Date().toISOString()
+      });
+    }
+  }
   if (url.pathname === "/allo-diagnostic") {
     try {
       const products = await searchAllo("Logitech G435");
