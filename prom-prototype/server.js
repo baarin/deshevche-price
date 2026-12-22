@@ -586,44 +586,6 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  if (url.pathname === "/allo-network-diagnostic") {
-    const targets = [
-      { name: "homepage", url: "https://allo.ua/" },
-      { name: "search", url: "https://allo.ua/ru/catalogsearch/result/?q=Logitech+G435" }
-    ];
-
-    const results = await Promise.all(targets.map(async target => {
-      try {
-        const response = await fetch(target.url, {
-          redirect: "follow",
-          signal: AbortSignal.timeout(20000),
-          headers: {
-            "user-agent": "Mozilla/5.0 (compatible; DeshevchePricePrototype/1.0)",
-            "accept": "text/html,application/xhtml+xml",
-            "accept-language": "uk-UA,uk;q=0.9,ru;q=0.8"
-          }
-        });
-
-        const body = await response.text();
-        return {
-          name: target.name,
-          status: response.status,
-          finalUrl: response.url,
-          headers: Object.fromEntries(response.headers.entries()),
-          bodyLength: body.length,
-          bodyPreview: body.slice(0, 500)
-        };
-      } catch (error) {
-        return { name: target.name, error: error.message };
-      }
-    }));
-
-    return send(res, 200, {
-      checkedAt: new Date().toISOString(),
-      results
-    });
-  }
-
   if (url.pathname === "/allo-diagnostic") {
     try {
       const products = await searchAllo("Logitech G435");
