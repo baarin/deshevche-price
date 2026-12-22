@@ -654,7 +654,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (url.pathname === "/allo-diagnostic") {
-    const target = "https://allo.ua/sitemap.xml";
+    const target = "https://allo.ua/ua-sitemap.xml";
     const requestHeaders = {
       "user-agent": "Mozilla/5.0 (compatible; DeshevchePricePrototype/1.0)",
       "accept": "text/html,application/xhtml+xml",
